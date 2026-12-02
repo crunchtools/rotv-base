@@ -9,13 +9,3 @@ status = "not-a-bug"
 reason = """
 This is the fleet's shared ci.yml, copied unchanged from crunchtools/sdlc's examples/ci.yml. sdlc's image job reads these job variables and hands RHSM to the build as podman secret mounts, so they never reach the image or a service environment. How the fleet's CI delivers secrets is sdlc's design, changed there for every repo at once, not per repo.
 """
-
-[[findings]]
-agent = "constitution"
-category = "constitution"
-file = "Containerfile"
-evidence = "pnpm install --no-frozen-lockfile"
-status = "not-a-bug"
-reason = """
-Deliberate and documented in the Containerfile: the pnpm overrides (sharp, and the cross-spawn floors for GHSA-ghv9-86vm-4v8m) change versions that Umami's upstream lockfile pins, so a frozen install would refuse them. The overrides are the security fix. The comment names the condition for restoring --frozen-lockfile.
-"""

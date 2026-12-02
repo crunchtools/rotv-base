@@ -11,8 +11,10 @@ All notable changes to this project are documented here. The format follows
 - The rotv base image has its own repository, moved with its history from
   crunchtools/rotv's `Containerfile.base` (rotv 233c1a20dcf8f6740ad16b8420a37889f009924e).
   It publishes `quay.io/crunchtools/rotv-base` as before (a2158).
-- Renovate moves Umami, pnpm, Prisma and npm, which the build pins as ARGs or
-  install lines the dockerfile manager does not read.
+- Umami is fetched by the commit its release tag names, not the tag, and both of
+  its pnpm installs are frozen to locks committed under `umami/`, with the
+  security overrides applied. Renovate moves Umami's tag and commit together,
+  pnpm, npm, and `umami/runtime`'s packages.
 
 ### Security
 

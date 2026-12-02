@@ -5,25 +5,26 @@
 # Umami (#637): self-hosted, cookieless analytics served first-party at /stats.
 # Built here, on the same glibc userland as the runtime, so normal app builds
 # never pay for a Next.js build. Mirrors upstream's Dockerfile (builder +
-# runner stages) at the pinned tag. BASE_PATH is baked in at build time.
-# sharp is floored at 0.35.5 (GHSA-wq5f-xc86-pv6w, librsvg RCE): Umami 3.4.0
-# locked 0.35.4, so the install can't be frozen while the override is in place.
-# Drop the override and restore --frozen-lockfile when Umami ships sharp >= 0.35.5.
-# cross-spawn is floored at 6.0.7 and 7.1.2 (GHSA-ghv9-86vm-4v8m) in both installs.
+# runner stages) at the pinned commit, which is what UMAMI_VERSION tags; Renovate
+# moves the two together. BASE_PATH is baked in at build time.
+# Both installs are frozen to locks committed here, under umami/: app/ is
+# Umami's own workspace with our overrides, re-locked (`pnpm install
+# --lockfile-only` at UMAMI_COMMIT), and runtime/ is the prisma CLI and client.
+# A Umami bump re-locks app/ in the same change. The overrides floor sharp at
+# 0.35.5 (GHSA-wq5f-xc86-pv6w), cross-spawn at 6.0.7 and 7.1.2
+# (GHSA-ghv9-86vm-4v8m), and effect at 3.22.1 (GHSA-7589-6fvf-x4pw); drop each
+# when what pins the old version ships the fix.
 FROM quay.io/crunchtools/ubi10-core:latest AS umami
 ARG UMAMI_VERSION=3.4.1
+ARG UMAMI_COMMIT=559e3c607c23d2c72d9bd4f6481bda428255323c
 ARG PNPM_VERSION=12.3.4
-ARG PRISMA_VERSION=7.10.1
 RUN dnf install -y nodejs npm tar gzip && dnf clean all && \
     npm install -g pnpm@${PNPM_VERSION}
 WORKDIR /build
-RUN curl -fsSL "https://github.com/umami-software/umami/archive/refs/tags/v${UMAMI_VERSION}.tar.gz" \
-      | tar xz --strip-components=1 && \
-    printf 'strictDepBuilds: false\n' >> pnpm-workspace.yaml && \
-    sed -i "/^overrides:/a\\  'sharp@<0.35.5': 0.35.5\n  'cross-spawn@^6': 6.0.7\n  'cross-spawn@^7': 7.1.2" pnpm-workspace.yaml && \
-    grep -q "sharp@<0.35.5" pnpm-workspace.yaml && \
-    grep -q "cross-spawn@^7" pnpm-workspace.yaml && \
-    pnpm install --no-frozen-lockfile && \
+RUN curl -fsSL "https://github.com/umami-software/umami/archive/${UMAMI_COMMIT}.tar.gz" \
+      | tar xz --strip-components=1
+COPY umami/app/pnpm-workspace.yaml umami/app/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile && \
     cp docker/proxy.ts src/
 ENV BASE_PATH=/stats \
     NEXT_TELEMETRY_DISABLED=1 \
@@ -31,13 +32,9 @@ ENV BASE_PATH=/stats \
 RUN pnpm build:docker
 # Runtime layout: prisma CLI + client for check-db's `prisma migrate deploy`,
 # then the standalone server layered on top (same order as upstream's runner).
-# effect is floored at 3.22.1 (GHSA-7589-6fvf-x4pw): @prisma/config 7.10.1 still
-# pins 3.20.0. Drop the override when Prisma ships effect >= 3.22.1.
 WORKDIR /opt/umami
-RUN echo {} > package.json && \
-    printf "allowBuilds:\n  '@prisma/engines': true\n  prisma: false\nverifyDepsBeforeRun: false\noverrides:\n  'effect@<3.22.1': 3.22.1\n  'cross-spawn@^6': 6.0.7\n  'cross-spawn@^7': 7.1.2\n" > pnpm-workspace.yaml && \
-    pnpm add npm-run-all dotenv chalk semver \
-      prisma@${PRISMA_VERSION} @prisma/client@${PRISMA_VERSION} @prisma/adapter-pg@${PRISMA_VERSION} && \
+COPY umami/runtime/package.json umami/runtime/pnpm-workspace.yaml umami/runtime/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile && \
     cp -a /build/public /build/prisma /build/prisma.config.ts /build/scripts /build/generated /build/geo ./ && \
     cp -a /build/.next/standalone/. ./ && \
     mkdir -p .next && cp -a /build/.next/static .next/static
