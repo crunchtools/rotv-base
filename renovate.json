@@ -1,0 +1,43 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "rotv-base's additions to the fleet policy it inherits from the constitution: the",
+    "Umami build's pinned inputs and the npm that replaces RHEL's nodejs-npm. Each is an",
+    "ARG or an install line the dockerfile manager does not read."
+  ],
+  "customManagers": [
+    {
+      "description": "Umami, from its release tags.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^Containerfile$/"],
+      "matchStrings": ["ARG UMAMI_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\n"],
+      "depNameTemplate": "umami-software/umami",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "description": "pnpm, which installs Umami.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^Containerfile$/"],
+      "matchStrings": ["ARG PNPM_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\n"],
+      "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "description": "Prisma, Umami's migration runtime.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^Containerfile$/"],
+      "matchStrings": ["ARG PRISMA_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\n"],
+      "depNameTemplate": "prisma",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "description": "The npm that replaces RHEL's nodejs-npm.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^Containerfile$/"],
+      "matchStrings": ["npm install -g npm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "npm",
+      "datasourceTemplate": "npm"
+    }
+  ]
+}
