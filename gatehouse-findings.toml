@@ -1,0 +1,11 @@
+# Gatehouse findings judged by a seat, with the reason.
+
+[[findings]]
+agent = "constitution"
+category = "constitution"
+file = ".github/workflows/ci.yml"
+evidence = "env: { GITHUB_TOKEN: \"${{ github.token }}\", QUAY_USERNAME: \"${{ secrets.QUAY_USERNAME }}\", QUAY_PASSWORD: \"${{ secrets.QUAY_PASSWORD }}\", RHSM_ACTIVATION_KEY: \"${{ secrets.RHSM_ACTIVATION_KEY }}\", RHSM_ORG_ID: \"${{ secrets.RHSM_ORG_ID }}\", ... }"
+status = "not-a-bug"
+reason = """
+This is the fleet's shared ci.yml, copied unchanged from crunchtools/sdlc's examples/ci.yml. sdlc's image job reads these job variables and hands RHSM to the build as podman secret mounts, so they never reach the image or a service environment. How the fleet's CI delivers secrets is sdlc's design, changed there for every repo at once, not per repo.
+"""

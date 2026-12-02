@@ -1,0 +1,19 @@
+[tool.sdlc]
+repo-kinds = ["container-image"]
+# umami/runtime's package.json is a pnpm workspace the image installs, not this
+# repo's node code: nothing to lint or test, and npm audit cannot read a pnpm
+# lock. The image job's grype scan judges what those packages put in the image.
+skip-stacks = ["node"]
+
+[tool.sdlc.ci]
+# The build installs PostGIS from RHSM-entitled RHEL repos, and `check` gets no
+# secrets (a fork's pull request runs it). The image job builds, scans and
+# boot-gates it with the subscription before anything is published.
+skip = ["container-build", "container-smoke", "container-scan"]
+
+[tool.sdlc.image]
+image = "quay.io/crunchtools/rotv-base"
+rhsm = true
+boot = "systemd"
+boot-units = "postgresql"
+contract-test = "bash tests/image/contract.sh \"$IMAGE\" base"

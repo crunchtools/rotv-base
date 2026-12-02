@@ -1,0 +1,8 @@
+# Gourmand global exclusions: generated lockfiles are pnpm's output, named by
+# the packages they resolve, not prose anyone here wrote.
+
+[global]
+excluded_paths = [
+    ".git/**",
+    "**/pnpm-lock.yaml",
+]

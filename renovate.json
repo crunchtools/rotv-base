@@ -1,0 +1,50 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "rotv-base's additions to the fleet policy it inherits from the constitution: the",
+    "Umami build's pinned tag and commit, pnpm, and the npm that replaces RHEL's nodejs-npm,",
+    "each an ARG or an install line the dockerfile manager does not read. umami/runtime's",
+    "package.json is the npm manager's. A Umami bump also re-locks umami/app, by hand: its",
+    "frozen install fails until it does."
+  ],
+  "customManagers": [
+    {
+      "description": "Umami, by release tag and the commit it names, moved together.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Containerfile$/"
+      ],
+      "matchStrings": [
+        "ARG UMAMI_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\nARG UMAMI_COMMIT=(?<currentDigest>[0-9a-f]{40})\\n"
+      ],
+      "depNameTemplate": "umami-software/umami",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v(?<version>.*)$",
+      "autoReplaceStringTemplate": "ARG UMAMI_VERSION={{{newValue}}}\nARG UMAMI_COMMIT={{{newDigest}}}\n"
+    },
+    {
+      "description": "pnpm, which installs Umami.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Containerfile$/"
+      ],
+      "matchStrings": [
+        "ARG PNPM_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\n"
+      ],
+      "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "description": "The npm that replaces RHEL's nodejs-npm.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^Containerfile$/"
+      ],
+      "matchStrings": [
+        "npm install -g npm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "npm",
+      "datasourceTemplate": "npm"
+    }
+  ]
+}

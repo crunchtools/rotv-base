@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/) and this project adheres to
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- The rotv base image has its own repository, moved with its history from
+  crunchtools/rotv's `Containerfile.base` (rotv 233c1a20dcf8f6740ad16b8420a37889f009924e).
+  It publishes `quay.io/crunchtools/rotv-base` as before (a2158).
+- Umami is fetched by the commit its release tag names, not the tag, and both of
+  its pnpm installs are frozen to locks committed under `umami/`, with the
+  security overrides applied. Renovate moves Umami's tag and commit together,
+  pnpm, npm, and `umami/runtime`'s packages.
+
+### Security
+
+- Umami's cross-spawn is pinned to 6.0.7 and 7.1.2, and the image ships npm 11
+  in place of RHEL's nodejs-npm, which bundles cross-spawn 7.0.6
+  (GHSA-ghv9-86vm-4v8m, critical). `npm` moves to `/usr/local/bin/npm`.

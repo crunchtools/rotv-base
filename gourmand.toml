@@ -1,0 +1,9 @@
+# Gourmand Configuration
+# Tracked paths it skips are in .gourmand-exceptions.d/globals.toml.
+
+[checks]
+
+[severity]
+
+[output]
+format = "text"
