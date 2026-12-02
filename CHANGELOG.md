@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-02
+
 ### Fixed
 
 - Node.js has its full ICU data again (`nodejs-full-i18n`), which 2.0.0 lost
