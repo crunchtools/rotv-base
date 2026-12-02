@@ -51,9 +51,11 @@ COPY --from=umami /opt/umami /opt/umami
 # npm is npm 11 from the registry, not RHEL's nodejs-npm: that one bundles
 # cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m) and npm 11 bundles none. The RPM only
 # bootstraps it and is removed in the same layer, so no copy of it ships.
-# Nothing requires nodejs-npm (nodejs only recommends it).
+# Nothing requires nodejs-npm (nodejs only recommends it). With weak deps off,
+# nodejs-full-i18n, which nodejs also only recommends, is named: without its ICU
+# data Intl falls back to en-US and Umami's prisma CLI segfaults.
 ENV NPM_CONFIG_PREFIX=/usr/local
-RUN dnf install -y --setopt=install_weak_deps=False nodejs nodejs-npm procps-ng \
+RUN dnf install -y --setopt=install_weak_deps=False nodejs nodejs-full-i18n nodejs-npm procps-ng \
     # Playwright/Chromium system dependencies
     nspr nss alsa-lib atk cups-libs gtk3 \
     libXcomposite libXdamage libXrandr libxkbcommon \
