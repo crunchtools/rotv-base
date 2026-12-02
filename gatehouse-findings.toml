@@ -9,3 +9,17 @@ status = "not-a-bug"
 reason = """
 This is the fleet's shared ci.yml, copied unchanged from crunchtools/sdlc's examples/ci.yml. sdlc's image job reads these job variables and hands RHSM to the build as podman secret mounts, so they never reach the image or a service environment. How the fleet's CI delivers secrets is sdlc's design, changed there for every repo at once, not per repo.
 """
+
+[[findings]]
+agent = "constitution"
+category = "constitution"
+file = "Containerfile"
+evidence = "RUN dnf install -y --setopt=install_weak_deps=False nodejs nodejs-full-i18n nodejs-npm procps-ng \\"
+status = "not-a-bug"
+reason = """
+nodejs-full-i18n is a RHEL RPM from the base's own repositories, installed beside \
+nodejs, nodejs-npm and procps-ng on the same line, which have never been locked. \
+The fleet records no RPM lock: S4 has distro packages float so each weekly \
+rebuild picks up current errata, and S1's lockfiles are the language package \
+managers'. It restores the ICU data nodejs ships with, lost in 2.0.0.
+"""
