@@ -1,4 +1,4 @@
-# quay.io/crunchtools/rotv-base (Containerfile.base)
+# quay.io/crunchtools/rotv-base (Containerfile)
 include rhsm-clean
 exec /usr/pgsql-17/bin/pg_ctl
 exec /usr/pgsql-17/bin/postgres
@@ -8,6 +8,7 @@ exec /usr/pgsql-17/bin/pg_isready
 exec /usr/local/bin/pg_ctl
 exec /usr/local/bin/pg_isready
 exec /usr/bin/node
-exec /usr/bin/npm
+exec /usr/local/bin/npm
+absent /usr/lib/node_modules_22/npm
 exec /root/.cache/ms-playwright/chromium-*/chrome-linux*/chrome
 enabled postgresql

@@ -1,0 +1,15 @@
+[tool.sdlc]
+repo-kinds = ["container-image"]
+
+[tool.sdlc.ci]
+# The build installs PostGIS from RHSM-entitled RHEL repos, and `check` gets no
+# secrets (a fork's pull request runs it). The image job builds, scans and
+# boot-gates it with the subscription before anything is published.
+skip = ["container-build", "container-smoke", "container-scan"]
+
+[tool.sdlc.image]
+image = "quay.io/crunchtools/rotv-base"
+rhsm = true
+boot = "systemd"
+boot-units = "postgresql"
+contract-test = "bash tests/image/contract.sh \"$IMAGE\" base"

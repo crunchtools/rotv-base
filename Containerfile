@@ -1,6 +1,6 @@
 # Base infrastructure layer for Roots of The Valley
 # Contains: PostgreSQL 17, Node.js, Playwright/Chromium, Umami analytics
-# This image rarely changes and is cached on quay.io/fatherlinux/rotv-base
+# Published as quay.io/crunchtools/rotv-base; crunchtools/rotv builds FROM it
 
 # Umami (#637): self-hosted, cookieless analytics served first-party at /stats.
 # Built here, on the same glibc userland as the runtime, so normal app builds
@@ -9,6 +9,7 @@
 # sharp is floored at 0.35.5 (GHSA-wq5f-xc86-pv6w, librsvg RCE): Umami 3.4.0
 # locked 0.35.4, so the install can't be frozen while the override is in place.
 # Drop the override and restore --frozen-lockfile when Umami ships sharp >= 0.35.5.
+# cross-spawn is floored at 6.0.7 and 7.1.2 (GHSA-ghv9-86vm-4v8m) in both installs.
 FROM quay.io/crunchtools/ubi10-core:latest AS umami
 ARG UMAMI_VERSION=3.4.1
 ARG PNPM_VERSION=12.3.4
@@ -19,8 +20,9 @@ WORKDIR /build
 RUN curl -fsSL "https://github.com/umami-software/umami/archive/refs/tags/v${UMAMI_VERSION}.tar.gz" \
       | tar xz --strip-components=1 && \
     printf 'strictDepBuilds: false\n' >> pnpm-workspace.yaml && \
-    sed -i "/^overrides:/a\\  'sharp@<0.35.5': 0.35.5" pnpm-workspace.yaml && \
+    sed -i "/^overrides:/a\\  'sharp@<0.35.5': 0.35.5\n  'cross-spawn@^6': 6.0.7\n  'cross-spawn@^7': 7.1.2" pnpm-workspace.yaml && \
     grep -q "sharp@<0.35.5" pnpm-workspace.yaml && \
+    grep -q "cross-spawn@^7" pnpm-workspace.yaml && \
     pnpm install --no-frozen-lockfile && \
     cp docker/proxy.ts src/
 ENV BASE_PATH=/stats \
@@ -33,7 +35,7 @@ RUN pnpm build:docker
 # pins 3.20.0. Drop the override when Prisma ships effect >= 3.22.1.
 WORKDIR /opt/umami
 RUN echo {} > package.json && \
-    printf "allowBuilds:\n  '@prisma/engines': true\n  prisma: false\nverifyDepsBeforeRun: false\noverrides:\n  'effect@<3.22.1': 3.22.1\n" > pnpm-workspace.yaml && \
+    printf "allowBuilds:\n  '@prisma/engines': true\n  prisma: false\nverifyDepsBeforeRun: false\noverrides:\n  'effect@<3.22.1': 3.22.1\n  'cross-spawn@^6': 6.0.7\n  'cross-spawn@^7': 7.1.2\n" > pnpm-workspace.yaml && \
     pnpm add npm-run-all dotenv chalk semver \
       prisma@${PRISMA_VERSION} @prisma/client@${PRISMA_VERSION} @prisma/adapter-pg@${PRISMA_VERSION} && \
     cp -a /build/public /build/prisma /build/prisma.config.ts /build/scripts /build/generated /build/geo ./ && \
@@ -48,14 +50,23 @@ LABEL version="1.1.0"
 
 COPY --from=umami /opt/umami /opt/umami
 
-# Install systemd, Node.js, and Chromium dependencies for Playwright
-RUN dnf install -y nodejs npm procps-ng \
+# Install systemd, Node.js, and Chromium dependencies for Playwright.
+# npm is npm 11 from the registry, not RHEL's nodejs-npm: that one bundles
+# cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m) and npm 11 bundles none. The RPM only
+# bootstraps it and is removed in the same layer, so no copy of it ships.
+# Nothing requires nodejs-npm (nodejs only recommends it).
+ENV NPM_CONFIG_PREFIX=/usr/local
+RUN dnf install -y --setopt=install_weak_deps=False nodejs nodejs-npm procps-ng \
     # Playwright/Chromium system dependencies
     nspr nss alsa-lib atk cups-libs gtk3 \
     libXcomposite libXdamage libXrandr libxkbcommon \
     mesa-libgbm pango libdrm \
     libxshmfence libX11 libXext libXfixes \
-    && dnf clean all
+    && npm install -g npm@11.21.3 \
+    && dnf remove -y nodejs-npm \
+    && dnf clean all \
+    && test ! -e /usr/lib/node_modules_22/npm \
+    && /usr/local/bin/npm --version
 
 # Configure systemd for container use
 # Remove unnecessary systemd units to reduce overhead
