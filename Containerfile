@@ -65,7 +65,8 @@ RUN dnf install -y --setopt=install_weak_deps=False nodejs nodejs-full-i18n node
     && dnf remove -y nodejs-npm \
     && dnf clean all \
     && test ! -e /usr/lib/node_modules_22/npm \
-    && /usr/local/bin/npm --version
+    && /usr/local/bin/npm --version \
+    && node -e 'const d = new Intl.DateTimeFormat("en-CA", {timeZone: "America/New_York"}).format(new Date(Date.UTC(2026, 9, 10, 3))); if (d !== "2026-10-09") { console.error(`Intl has no full ICU data: en-CA gave ${d}`); process.exit(1); }'
 
 # Configure systemd for container use
 # Remove unnecessary systemd units to reduce overhead

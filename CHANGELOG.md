@@ -12,7 +12,8 @@ All notable changes to this project are documented here. The format follows
   when weak dependencies were turned off to keep RHEL's npm out. Without it,
   `Intl` fell back to en-US, which broke rotv's Eastern-time date handling, and
   Umami's prisma CLI segfaulted, so analytics never started. The image contract
-  now requires the ICU data file.
+  now requires the ICU data file, and the build fails unless 03:00 UTC on 10 October
+  formats in New York time, en-CA, as 2026-10-09.
 
 ## [2.0.0] - 2026-12-02
 
