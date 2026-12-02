@@ -1,0 +1,6 @@
+{
+  "name": "rotv-base",
+  "version": "1.1.0",
+  "private": true,
+  "description": "The version sdlc releases from; the image's own packages are under umami/."
+}
