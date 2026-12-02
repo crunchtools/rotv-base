@@ -43,7 +43,7 @@ FROM quay.io/crunchtools/ubi10-core:latest
 
 LABEL maintainer="fatherlinux"
 LABEL description="ROTV Base - PostgreSQL 17, Node.js, Playwright infrastructure, Umami"
-LABEL version="2.0.0"
+LABEL version="2.0.1"
 
 COPY --from=umami /opt/umami /opt/umami
 
