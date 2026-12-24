@@ -11,7 +11,7 @@
 # Umami's own workspace with our overrides, re-locked (`pnpm install
 # --lockfile-only` at UMAMI_COMMIT), and runtime/ is the prisma CLI and client.
 # A Umami bump re-locks app/ in the same change. The overrides floor sharp at
-# 0.35.5 (GHSA-wq5f-xc86-pv6w), cross-spawn at 6.0.7 and 7.1.2
+# 0.35.5 (GHSA-wq5f-xc86-pv6w), cross-spawn at 6.0.8 and 7.1.2
 # (GHSA-ghv9-86vm-4v8m), and effect at 3.22.1 (GHSA-7589-6fvf-x4pw); drop each
 # when what pins the old version ships the fix.
 FROM quay.io/crunchtools/ubi10-core:latest AS umami

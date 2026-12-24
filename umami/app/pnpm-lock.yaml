@@ -6,7 +6,7 @@ settings:
 
 overrides:
   sharp@<0.35.5: 0.35.5
-  cross-spawn@^6: 6.0.7
+  cross-spawn@^6: 6.0.8
   cross-spawn@^7: 7.1.2
   '@babel/core@<7.29.6': 7.29.6
   brace-expansion@<1.1.21: 1.1.21
@@ -3187,8 +3187,8 @@ packages:
       typescript:
         optional: true
 
-  cross-spawn@6.0.7:
-    resolution: {integrity: sha512-n0YXXOyVjb+5jUAYaqdDaw8LuwC1q94FPoeXAtGgcpHi6uo/eq8LJfN22Ssq8FfcALRit3pEKI6WQsWGx5Nj5A==}
+  cross-spawn@6.0.8:
+    resolution: {integrity: sha512-sdcutoKnrvPhoH0aJCndN6IMD4B5qIF98Oueylu1MhkXQ5GSnXfBLI7CvIVn4xVR/hCJ/ZYKYWaa2dDHZtuw+g==}
     engines: {node: '>=4.8'}
 
   cross-spawn@7.1.2:
@@ -8401,7 +8401,7 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  cross-spawn@6.0.7:
+  cross-spawn@6.0.8:
     dependencies:
       nice-try: 1.0.5
       path-key: 2.0.1
@@ -9720,7 +9720,7 @@ snapshots:
     dependencies:
       ansi-styles: 3.2.1
       chalk: 2.4.2
-      cross-spawn: 6.0.7
+      cross-spawn: 6.0.8
       memorystream: 0.3.1
       minimatch: 3.1.4
       pidtree: 0.3.1
