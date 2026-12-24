@@ -17,7 +17,7 @@
 FROM quay.io/crunchtools/ubi10-core:latest AS umami
 ARG UMAMI_VERSION=3.4.1
 ARG UMAMI_COMMIT=559e3c607c23d2c72d9bd4f6481bda428255323c
-ARG PNPM_VERSION=12.3.4
+ARG PNPM_VERSION=12.10.0
 RUN dnf install -y nodejs npm tar gzip && dnf clean all && \
     npm install -g pnpm@${PNPM_VERSION}
 WORKDIR /build
