@@ -18,7 +18,7 @@ minimumReleaseAgeExclude:
 # Security floors for transitive dependencies whose parents still allow affected versions.
 overrides:
   'sharp@<0.35.5': 0.35.5
-  'cross-spawn@^6': 6.0.7
+  'cross-spawn@^6': 6.0.8
   'cross-spawn@^7': 7.1.2
   '@babel/core@<7.29.6': 7.29.6
   'brace-expansion@<1.1.21': 1.1.21
